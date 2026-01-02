@@ -1,0 +1,102 @@
+// click-delivery.js
+const express = require("express");
+const app = express();
+
+app.use(express.json());
+
+/* ---------------- MOCK DATA ---------------- */
+const restaurants = [
+  { id: 1, name: "Pizza Hub", rating: 4.6 },
+  { id: 2, name: "Burger Town", rating: 4.4 },
+  { id: 3, name: "Sushi Express", rating: 4.8 }
+];
+
+/* ---------------- API ---------------- */
+app.get("/api/restaurants", (req, res) => {
+  res.json(restaurants);
+});
+
+app.post("/api/orders", (req, res) => {
+  res.json({
+    message: "Order placed successfully",
+    orderId: Math.floor(Math.random() * 100000),
+    status: "PREPARING"
+  });
+});
+
+/* ---------------- FRONTEND ---------------- */
+app.get("/", (req, res) => {
+  res.send(`
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Click Delivery</title>
+  <style>
+    body { font-family: Arial; background: #f5f5f5; padding: 20px; }
+    h1 { color: #ff4d4d; }
+    .card {
+      background: white;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    button {
+      background: #ff4d4d;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🚀 Click Delivery</h1>
+<div id="restaurants"></div>
+
+<script>
+fetch('/api/restaurants')
+  .then(res => res.json())
+  .then(data => {
+    const container = document.getElementById("restaurants");
+    data.forEach(r => {
+      const div = document.createElement("div");
+      div.className = "card";
+      div.innerHTML = \`
+        <h3>\${r.name}</h3>
+        <p>⭐ \${r.rating}</p>
+        <button onclick="order('\${r.name}')">Order Now</button>
+      \`;
+      container.appendChild(div);
+    });
+  });
+
+function order(name) {
+  fetch('/api/orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ restaurant: name })
+  })
+  .then(res => res.json())
+  .then(data => {
+    alert(
+      "✅ Order Confirmed!\\n" +
+      "Restaurant: " + name + "\\n" +
+      "Order ID: " + data.orderId + "\\n" +
+      "Status: " + data.status
+    );
+  });
+}
+</script>
+
+</body>
+</html>
+`);
+});
+
+/* ---------------- SERVER ---------------- */
+app.listen(5000, () => {
+  console.log("🚚 Click Delivery running at http://localhost:5000");
+});
